@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>داگرتنی JSON ـی تەفسیری موقاتل</title>
+  <style>
+    body{font-family:Tahoma,Arial,sans-serif;background:#f5f7fb;color:#172033;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}
+    main{max-width:640px;background:#fff;border:1px solid #dfe5ef;border-radius:18px;padding:28px;box-shadow:0 14px 35px rgba(26,42,72,.10);text-align:center}
+    h1{font-size:24px;margin:0 0 12px}p{line-height:1.8;margin:8px 0 18px}
+    a,button{display:inline-block;border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;background:#1769e0;color:#fff}
+    small{display:block;margin-top:18px;color:#667085}
+  </style>
+</head>
+<body>
+<main>
+  <h1>فایلی JSON ـی تەفسیری موقاتل</h1>
+  <p id="status">فایلەکە ئامادە دەکرێت بۆ داگرتنی ڕاستەوخۆ…</p>
+  <button id="downloadButton" type="button">دووبارە داگرتن</button>
+  <small>لەگەڵ وەرگێڕانی کوردی و بە ستانداردی Quran-Centered v2.1</small>
+</main>
+<script>
+(() => {
+  const fileName = 'tafsir_muqaatil_quran_centered_ckb_v2.1.json';
+  const fileUrl = './' + fileName;
+  const status = document.getElementById('status');
+  const button = document.getElementById('downloadButton');
+
+  async function downloadFile() {
+    try {
+      status.textContent = 'فایلەکە ئامادە دەکرێت…';
+      const response = await fetch(fileUrl, {cache: 'no-store'});
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
+      status.textContent = 'داگرتن دەستی پێکرد. ئەگەر براوسەرەکەت ڕێگری کرد، دوگمەکە دابگرە.';
+    } catch (error) {
+      status.textContent = 'داگرتنی خۆکار سەرکەوتوو نەبوو؛ دوگمەکە دابگرە بۆ هەوڵدانەوە.';
+      window.location.href = fileUrl;
+    }
+  }
+
+  button.addEventListener('click', downloadFile);
+  window.addEventListener('load', downloadFile);
+})();
+</script>
+</body>
+</html>
