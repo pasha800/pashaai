@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173f38">
+  <title>زانستنامەی قورئان‌ناوەند — SQLite</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="startup" class="startup"><div class="spinner"></div><h2>داتابەیسی SQLite ئامادە دەکرێت</h2><p id="startupText">پشکنینی داتا و گەڕان بەدوای داتای کۆنی IndexedDB…</p></div>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">ق</span><div><strong>زانستنامە</strong><small>قورئان‌ناوەند</small></div></div>
+      <div class="db-card"><span>داتابەیسی ڕاستەقینە</span><strong>SQLite</strong><small id="dbPath">پشکنین…</small></div>
+      <nav>
+        <button class="nav active" data-view="dashboard">▦ <span>سەرەکی</span></button>
+        <button class="nav" data-view="quran">◉ <span>ناوەندی قورئان</span></button>
+        <button class="nav" data-view="knowledge">⌘ <span>زانستەکان</span></button>
+        <button class="nav" data-view="editor">＋ <span>زیادکردنی زانیاری</span></button>
+        <button class="nav" data-view="relations">↔ <span>پەیوەندییەکان</span></button>
+        <button class="nav" data-view="data">⇄ <span>JSON و پاشەکەوت</span></button>
+      </nav>
+      <div class="sidebar-foot"><div id="saveStatus" class="save-ok">● هەموو شتێک پاشەکەوت کراوە</div><small>وەشانی 3.0.0</small></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <button id="menuBtn" class="icon mobile">☰</button>
+        <div class="global-search"><span>⌕</span><input id="globalSearch" placeholder="گەڕان لە قورئان و زانیارییەکان…"></div>
+        <button id="quickAdd" class="primary">＋ زانیاریی نوێ</button>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="hero"><div><p class="eyebrow">DURABLE SQLITE DATABASE</p><h1>داتاکانت لە فایلێکی ڕاستەقینەدا پارێزراون</h1><p>هەر زیادکردن و دەستکارییەک ڕاستەوخۆ دەچێتە <b>religious_knowledge.db</b>؛ WAL، transaction و backup ـی خۆکار چالاکن.</p></div><button id="manualBackupHero" class="light">پاشەکەوتی ئێستا</button></div>
+        <div class="stats">
+          <article><span>ئایەت</span><strong id="statQuran">0</strong><small>بناغەی پارێزراو</small></article>
+          <article><span>سورەت</span><strong id="statSurahs">0</strong></article>
+          <article><span>زانیاری</span><strong id="statItems">0</strong></article>
+          <article><span>پەیوەندی</span><strong id="statRelations">0</strong></article>
+          <article><span>ڕەگی قورئانی</span><strong id="statAnchors">0</strong></article>
+        </div>
+        <div class="grid two">
+          <section class="panel"><div class="panel-head"><div><h2>پاراستنی داتا</h2><p>شوێنی فایل و دۆخی پاشەکەوت</p></div><span class="badge good">SQLite + WAL</span></div><dl class="facts"><dt>فایلی داتابەیس</dt><dd id="databaseLocation">—</dd><dt>کۆتایی migration</dt><dd id="migrationStatus">هێشتا نەکراوە</dd><dt>کۆتایی backup</dt><dd id="lastBackup">—</dd></dl></section>
+          <section class="panel"><div class="panel-head"><div><h2>گەڕاندنەوەی داتای کۆن</h2><p>داتای IndexedDB ـی وەشانی پێشوو</p></div></div><p id="recoveryMessage">لە دەستپێکدا خۆکارانە پشکنین دەکرێت.</p><div class="actions"><button id="scanLegacy" class="secondary">دووبارە پشکنین</button><button id="checkpointBtn" class="secondary">نووسینەوەی تەواو بۆ دیسک</button></div></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-quran">
+        <div class="heading"><div><p class="eyebrow">QURAN FOUNDATION</p><h1>ناوەندی قورئان</h1><p>6,236 ئایەت؛ هەر ئایەتێک بکەرەوە بۆ بینینی زانیارییە پەیوەستەکان.</p></div></div>
+        <div class="grid quran-grid">
+          <aside class="panel filters"><label>سورەت<input id="surahFilter" type="number" min="1" max="114" placeholder="1 تا 114"></label><label>ژمارەی ئایەت<input id="ayahFilter" type="number" min="1"></label><label>گەڕان<input id="quranSearch" placeholder="دەقی ئایەت…"></label><button id="quranFilterBtn" class="primary full">گەڕان</button><button id="quranClearBtn" class="secondary full">پاککردنەوە</button></aside>
+          <section class="panel"><div class="panel-head"><div><h2>ئایەتەکان</h2><p id="quranCount">0 ئەنجام</p></div></div><div id="quranList" class="list"></div><div id="quranPager" class="pager"></div></section>
+        </div>
+      </section>
+
+      <section class="view" id="view-knowledge">
+        <div class="heading"><div><p class="eyebrow">CONNECTED KNOWLEDGE</p><h1>زانستە پەیوەستەکان</h1></div><button class="primary" data-go="editor">＋ زانیاریی نوێ</button></div>
+        <section class="panel"><div class="toolbar"><input id="itemSearch" placeholder="ناونیشان، دەق یان سەرچاوە…"><select id="itemType"><option value="">هەموو جۆرەکان</option><option value="hadith">فەرموودە</option><option value="tafsir">تەفسیر</option><option value="fiqh">فقه</option><option value="bible">ئینجیل</option><option value="torah">تەورات</option><option value="religious_book">کتێبی ئایینی</option><option value="article">وتار</option><option value="other">هی تر</option></select><button id="itemSearchBtn" class="primary">گەڕان</button></div><div class="panel-head"><p id="itemCount">0 ئەنجام</p></div><div id="itemList" class="list"></div><div id="itemPager" class="pager"></div></section>
+      </section>
+
+      <section class="view" id="view-editor">
+        <div class="heading"><div><p class="eyebrow">QURAN-ANCHORED ENTRY</p><h1 id="editorTitle">زیادکردنی زانیاری</h1><p>هەر تۆمارێک دەبێت لانیکەم یەک ڕەگی قورئانی هەبێت.</p></div><button id="resetForm" class="secondary">فۆرمی نوێ</button></div>
+        <form id="itemForm" class="form">
+          <input id="itemId" type="hidden">
+          <section class="panel form-section"><h2>1. ڕەگی قورئانی *</h2><div class="anchor-row"><input id="anchorSurah" type="number" min="1" max="114" placeholder="سورەت"><input id="anchorAyah" type="number" min="1" placeholder="ئایەت"><button id="addAnchor" type="button" class="secondary">زیادکردن</button></div><div id="selectedAnchors" class="chips"></div><small>نموونە: سورەت 2، ئایەت 255</small></section>
+          <section class="panel form-section"><h2>2. ناسنامەی سەرچاوە</h2><div class="form-grid"><label>جۆری سەرچاوە *<select id="sourceType" required><option value="">هەڵبژێرە</option><option value="hadith">فەرموودە</option><option value="tafsir">تەفسیر</option><option value="fiqh">فقه</option><option value="bible">ئینجیل</option><option value="torah">تەورات</option><option value="religious_book">کتێبی ئایینی</option><option value="article">وتار</option><option value="other">هی تر</option></select></label><label>ناوی سەرچاوە *<input id="sourceName" required></label><label>کتێب / بەش<input id="book"></label><label>باب / فەسڵ<input id="chapter"></label><label>ژمارە<input id="verse"></label><label>زمان<select id="language"><option value="ar">عەرەبی</option><option value="ckb" selected>کوردی سۆرانی</option><option value="en">ئینگلیزی</option><option value="he">عیبری</option><option value="other">هی تر</option></select></label></div><label>ناونیشان *<input id="title" required></label></section>
+          <section class="panel form-section"><h2>3. دەق و وەرگێڕان</h2><label>دەقی سەرەکی *<textarea id="text" rows="9" required></textarea></label><label>وەرگێڕان / پوختەی کوردی<textarea id="translation" rows="6"></textarea></label><label>ڕوونکردنەوەی پەیوەندی بە قورئان *<textarea id="anchorExplanation" rows="5" required></textarea></label><label>تەفسیر / تێبینی زانستی<textarea id="commentary" rows="4"></textarea></label></section>
+          <section class="panel form-section"><h2>4. پۆلێنکردن</h2><div class="form-grid"><label>بابەتەکان<input id="topics" placeholder="بە کۆما جیا بکەرەوە"></label><label>وشە سەرەکییەکان<input id="keywords" placeholder="بە کۆما جیا بکەرەوە"></label><label>کۆدی سەرچاوە<input id="referenceCode"></label><label>لینکی سەرچاوە<input id="sourceUrl" type="url"></label><label>پلەی پشکنین<select id="verificationStatus"><option value="draft">ڕەشنووس</option><option value="reviewed">پشکنراوە</option><option value="verified">پشتڕاستکراوە</option></select></label><label>پشکنەر<input id="reviewer"></label></div><label>تێبینی ناوخۆ<textarea id="notes" rows="3"></textarea></label></section>
+          <div class="sticky-actions"><button id="deleteItem" type="button" class="danger hidden">سڕینەوە</button><span></span><button id="saveItem" class="primary" type="submit">پاشەکەوتکردن بۆ SQLite</button></div>
+        </form>
+      </section>
+
+      <section class="view" id="view-relations">
+        <div class="heading"><div><p class="eyebrow">KNOWLEDGE GRAPH</p><h1>پەیوەندییەکان</h1></div><button id="newRelation" class="primary">＋ پەیوەندیی نوێ</button></div>
+        <section class="panel"><div class="panel-head"><p id="relationCount">0 پەیوەندی</p></div><div id="relationList" class="list"></div></section>
+      </section>
+
+      <section class="view" id="view-data">
+        <div class="heading"><div><p class="eyebrow">DATA SAFETY</p><h1>JSON، backup و پاراستن</h1></div></div>
+        <div class="grid three">
+          <section class="panel"><h2>هێنانی JSON v2.1</h2><p>هەموو فایلەکە لە transaction ـێکی یەکگرتوودا دەنووسرێت؛ لە هەڵەدا هەمووی rollback دەبێت.</p><input id="jsonFile" type="file" accept=".json,application/json"><label>ناسنامەی دووبارە<select id="importPolicy"><option value="upsert">نوێکردنەوە / زیادکردن</option><option value="skip">پشتگوێخستن</option><option value="reject">ڕەتکردنەوەی هەموو فایل</option></select></label><button id="importBtn" class="primary full">هێنانی بۆ SQLite</button><pre id="importResult"></pre></section>
+          <section class="panel"><h2>هەناردەی داتا</h2><p>فایلی JSON لە خودی SQLite ـەوە دروست دەبێت.</p><button id="exportKnowledge" class="primary full">هەناردەی زانیاری</button><button id="exportFull" class="secondary full">هەناردە لەگەڵ 6,236 ئایەت</button></section>
+          <section class="panel"><h2>پاشەکەوتی SQLite</h2><p>backup ـەکان لە <code>data/backups</code> پارێزراون و 30 وەشانی کۆتایی دەمێننەوە.</p><button id="manualBackup" class="primary full">دروستکردنی backup</button><button id="reloadBackups" class="secondary full">نوێکردنەوەی لیست</button><div id="backupList" class="backup-list"></div></section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="detailDialog"><div class="dialog-head"><h2 id="detailTitle"></h2><button class="icon" data-close="detailDialog">×</button></div><div id="detailBody" class="dialog-body"></div></dialog>
+  <dialog id="relationDialog"><div class="dialog-head"><h2>پەیوەندیی نوێ</h2><button class="icon" data-close="relationDialog">×</button></div><form id="relationForm" class="dialog-body"><input id="relationId" type="hidden"><label>ناسنامەی سەرچاوەی یەکەم *<input id="fromId" required placeholder="item-id یان quran-2-255"></label><label>ناسنامەی سەرچاوەی دووەم *<input id="toId" required></label><label>جۆر<select id="relationType"><option value="same_topic">هەمان بابەت</option><option value="parallel">هاوتا</option><option value="explains">ڕوونکردنەوە</option><option value="supports">پشتگیری</option><option value="contrasts">بەراورد</option><option value="quotes">گواستنەوە</option><option value="historical">مێژوویی</option><option value="linguistic">زمانەوانی</option><option value="jurisprudential">فقهی</option><option value="other">هی تر</option></select></label><label>ناونیشان<input id="relationTitle"></label><label>ڕوونکردنەوە *<textarea id="relationNote" rows="5" required></textarea></label><label>هێز<select id="relationStrength"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label><label class="check"><input id="relationBidirectional" type="checkbox" checked> دوو ئاراستە</label><button class="primary" type="submit">پاشەکەوتکردن</button></form></dialog>
+  <div id="toasts" class="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>
